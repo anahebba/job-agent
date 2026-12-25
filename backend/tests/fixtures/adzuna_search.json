@@ -1,0 +1,85 @@
+{
+ "count": 5,
+ "results": [
+  {
+   "id": "4900000001",
+   "title": "Senior <strong>Java</strong> Developer",
+   "company": {
+    "display_name": "Acme Payments Pvt Ltd"
+   },
+   "location": {
+    "display_name": "Bangalore, Karnataka",
+    "area": [
+     "India",
+     "Karnataka",
+     "Bangalore"
+    ]
+   },
+   "description": "We are hiring a Java developer with Spring Boot, Kafka and PostgreSQL. Hybrid, Bangalore\u2026",
+   "created": "2026-11-06T09:12:00Z",
+   "redirect_url": "https://www.adzuna.in/land/ad/4900000001",
+   "salary_min": 2200000,
+   "salary_max": 3200000,
+   "salary_is_predicted": "1"
+  },
+  {
+   "id": "4900000002",
+   "title": "Backend Engineer - <strong>Java</strong>",
+   "company": {
+    "display_name": "Razorpay"
+   },
+   "location": {
+    "display_name": "Bangalore, Karnataka"
+   },
+   "description": "3-5 years of experience building Java / Spring Boot microservices on AWS with Kafka and Redis. Hybrid.",
+   "created": "2026-11-07T10:00:00Z",
+   "redirect_url": "https://www.adzuna.in/land/ad/4900000002",
+   "salary_min": 2800000,
+   "salary_max": 4000000,
+   "salary_is_predicted": "0"
+  },
+  {
+   "id": "4900000003",
+   "title": "Java Full Stack Developer",
+   "company": {
+    "display_name": "Tata Consultancy Services"
+   },
+   "location": {
+    "display_name": "Bangalore, Karnataka"
+   },
+   "description": "Java, Spring Boot, Angular. 4 to 8 yrs. Work from office.",
+   "created": "2026-11-05T08:00:00Z",
+   "redirect_url": "https://www.adzuna.in/land/ad/4900000003",
+   "salary_min": 600000,
+   "salary_max": 1200000,
+   "salary_is_predicted": "0"
+  },
+  {
+   "id": "4900000004",
+   "title": "Software Engineer (Remote)",
+   "company": {
+    "display_name": "Northbeam Labs"
+   },
+   "location": {
+    "display_name": "India"
+   },
+   "description": "Fully remote. Python, FastAPI, React and PostgreSQL. Minimum 2 years experience.",
+   "created": "2026-11-08T07:30:00Z",
+   "redirect_url": "https://www.adzuna.in/land/ad/4900000004",
+   "salary_is_predicted": "0"
+  },
+  {
+   "id": "4900000005",
+   "title": "Software Engineering Intern",
+   "company": {
+    "display_name": "Some Startup"
+   },
+   "location": {
+    "display_name": "Bangalore, Karnataka"
+   },
+   "description": "Internship for students. Java basics.",
+   "created": "2026-11-08T07:30:00Z",
+   "redirect_url": "https://www.adzuna.in/land/ad/4900000005"
+  }
+ ]
+}

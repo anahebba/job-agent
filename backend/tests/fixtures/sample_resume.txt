@@ -1,0 +1,22 @@
+PRIYA SHARMA
+Bengaluru, India | priya.sharma@example.com | +91 90000 00000
+
+SUMMARY
+Full-stack engineer building secure, scalable web applications with Java, Spring Boot and React.
+
+EXPERIENCE
+Member of Technical Staff, Acme Software India — Bengaluru
+Jul 2022 - Present
+- Built Spring Boot microservices and REST APIs backed by PostgreSQL and Redis.
+- Developed React dashboards; migrated legacy jQuery screens.
+- Wrote PL/SQL procedures; deployed serverless jobs with AWS Lambda and EventBridge.
+
+Software Engineer Intern, Beta Labs — Pune
+Jan 2022 - Jun 2022
+- Python scripts for data validation.
+
+EDUCATION
+B.E. Computer Science, 2018 - 2022
+
+SKILLS
+Java, Spring Boot, Python, FastAPI, React, JavaScript, PostgreSQL, Redis, Docker, Git, AWS

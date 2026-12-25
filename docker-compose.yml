@@ -1,0 +1,17 @@
+services:
+  db:
+    # pgvector image = plain Postgres 16 + the vector extension we'll need in Phase 8
+    image: pgvector/pgvector:pg16
+    container_name: jobagent-db
+    env_file: .env
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  pgdata:
