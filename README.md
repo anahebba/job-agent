@@ -7,6 +7,25 @@ An AI job-hunting agent that finds SWE, Full-Stack and Backend roles (about 3 ye
 ## Stack
 FastAPI · SQLAlchemy · PostgreSQL (pgvector image) · React + Vite · MCP Python SDK (FastMCP) · Anthropic Claude API
 
+## AI through AI Nexus
+With `NEXUS_API_KEY` in `.env`, these jobs go through [AI Nexus](https://github.com/anahebba/ai-nexus-gateway), which picks the prompt and model and guards the budget:
+
+| Job in Nexus | Used for |
+| --- | --- |
+| `jobs.cover_letter` | the letter and the answers |
+| `jobs.page_details` | reading a job from a link |
+| `jobs.resume_profile` | reading your resume |
+| `jobs.interview_prep` | practice questions in the tracker |
+
+1. Register `job-agent-app` in the Nexus console and copy the key into `.env` as `NEXUS_API_KEY`.
+2. Run `dev/add-job-app-ai-jobs.sql` from the Nexus project once.
+
+- **Your email and phone number are removed** before a resume is sent.
+- When Nexus refuses or is down, the app uses a template and says why. It does not go to Claude directly, because that would go around the budget.
+- **The agent itself still calls Claude directly.** It needs tools, and Nexus does not support them yet.
+
+The web page runs on http://localhost:5175.
+
 ## Project layout
 ```
 job-agent/

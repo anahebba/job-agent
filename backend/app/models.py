@@ -129,11 +129,24 @@ class Application(Base):
     queue_state: Mapped[str | None] = mapped_column(String(20), nullable=True)  # pending | approved | rejected
     cover_letter: Mapped[str | None] = mapped_column(Text, nullable=True)
     answers: Mapped[list] = mapped_column(JSON, default=list)  # [{"question": ..., "answer": ...}]
-    drafted_with: Mapped[str | None] = mapped_column(String(20), nullable=True)  # claude | template
+    drafted_with: Mapped[str | None] = mapped_column(String(20), nullable=True)  # nexus | claude | template
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
     history: Mapped[list] = mapped_column(JSON, default=list)  # [{"status": ..., "at": iso, "by": "user"|"agent"}]
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
+
+
+class InterviewPrep(Base):
+    """Practice questions for one job. Its own table, because create_all adds tables but never columns."""
+
+    __tablename__ = "interview_preps"
+    __table_args__ = (UniqueConstraint("user_id", "job_id", name="uq_prep_user_job"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    job_id: Mapped[int] = mapped_column(ForeignKey("jobs.id", ondelete="CASCADE"))
+    questions: Mapped[list] = mapped_column(JSON, default=list)  # [{"topic", "question", "hint"}]
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
 class SourceRun(Base):

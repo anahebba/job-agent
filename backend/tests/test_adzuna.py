@@ -1,6 +1,6 @@
 """Adzuna integration, tested against a recorded response via httpx.MockTransport (no network)."""
 import json
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 
 import httpx
 import pytest
@@ -116,8 +116,10 @@ def test_bad_keys_reported_not_crashing(keys, client):
 
 
 def test_refresh_uses_adzuna_and_hides_samples(keys, client, auth, monkeypatch):
+    # The saved example has old dates, and jobs older than 30 days are hidden
+    fresh = [{**adzuna.to_job(r), "posted_at": date.today()} for r in PAYLOAD["results"]]
     monkeypatch.setattr(adzuna, "fetch_jobs", lambda db, prefs, force=False: {
-        "jobs": [adzuna.to_job(r) for r in PAYLOAD["results"]], "calls": 8, "skipped": None, "error": None})
+        "jobs": fresh, "calls": 8, "skipped": None, "error": None})
     r = client.post("/api/jobs/refresh", headers=auth).json()
     assert r["source"] == "adzuna" and r["fetched"] == 5
     everything = client.get("/api/jobs/top?limit=50", headers=auth).json() + \

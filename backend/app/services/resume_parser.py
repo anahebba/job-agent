@@ -15,6 +15,7 @@ from datetime import date
 
 from app.config import settings
 from app.schemas import ResumeProfile
+from app.services import nexus
 
 log = logging.getLogger(__name__)
 
@@ -31,7 +32,15 @@ Rules:
 
 
 def parse_resume(text: str, client=None) -> tuple[ResumeProfile, str, str | None]:
-    """Return (profile, parsed_with, fallback_reason). parsed_with is 'claude' or 'keyword'."""
+    """Return (profile, parsed_with, fallback_reason). parsed_with is 'nexus', 'claude' or 'keyword'."""
+    if nexus.enabled() and client is None:
+        try:
+            profile = nexus.execute_as("jobs.resume_profile", {
+                "today": date.today().isoformat(),
+                "resume": nexus.without_contact_details(text)[:MAX_CHARS]}, ResumeProfile)
+            return _tidy(profile), "nexus", None
+        except nexus.NexusProblem as exc:
+            return parse_with_keywords(text), "keyword", str(exc)
     if not settings.anthropic_api_key and client is None:
         return parse_with_keywords(text), "keyword", "No ANTHROPIC_API_KEY set"
     try:

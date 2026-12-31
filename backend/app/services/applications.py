@@ -15,11 +15,13 @@ from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.models import TRACKER_STATUSES, Application, Job, Profile
+from app.services import nexus
 
 log = logging.getLogger(__name__)
 
 AGENT_ALLOWED_STATUSES = {"Saved", "Interview", "Offer", "Rejected"}
 HUMAN_ONLY_STATUSES = {"Approved", "Applied"}
+LETTER_IS_FINAL = {"Approved", "Applied", "Interview", "Offer"}
 
 
 class NotAllowed(ValueError):
@@ -102,6 +104,30 @@ def add_to_queue(db: Session, user_id: int, job_id: int) -> dict:
     return out
 
 
+def decide(db: Session, user_id: int, job_id: int, approved: bool) -> None:
+    """Your decision about a letter. Only the web page calls this, never the agent."""
+    app = db.scalar(select(Application).where(Application.user_id == user_id, Application.job_id == job_id))
+    if app is None or app.queue_state != "pending":
+        raise NotAllowed("This letter is not waiting for you")
+    app.queue_state = "approved" if approved else "rejected"
+    if approved:
+        app.status = "Approved"
+        app.history = [*app.history, _event("Approved", "user")]
+    db.commit()
+
+
+def edit_application(db: Session, user_id: int, job_id: int, **changes) -> None:
+    app = db.scalar(select(Application).where(Application.user_id == user_id, Application.job_id == job_id))
+    for name, value in changes.items():
+        setattr(app, name, value if value is not None or name != "answers" else [])
+    db.commit()
+
+
+def remove_application(db: Session, user_id: int, job_id: int) -> None:
+    db.delete(db.scalar(select(Application).where(Application.user_id == user_id, Application.job_id == job_id)))
+    db.commit()
+
+
 # ------------------------------------------------------------------ drafting
 
 
@@ -138,17 +164,28 @@ def default_questions(job: Job) -> list[str]:
 
 
 def prepare_application(db: Session, user_id: int, job_id: int, questions: list[str] | None = None,
-                        client=None) -> dict:
+                        client=None, wish: str = "") -> dict:
     """Draft a tailored cover letter + answers and store them on the application (editable later)."""
     job = get_job_for_user(db, user_id, job_id)
     profile = db.scalar(select(Profile).where(Profile.user_id == user_id))
     if profile is None or not profile.resume_text:
         raise NotAllowed("Upload your resume on the Profile page first.")
+    current = db.scalar(select(Application).where(Application.user_id == user_id, Application.job_id == job_id))
+    if current is not None and (current.status in LETTER_IS_FINAL or current.queue_state == "approved"):
+        raise NotAllowed(f"Job {job_id} is already '{current.status}'. Its letter is not written again.")
     questions = [q for q in (questions or default_questions(job)) if q.strip()][:6]
 
     drafted_with = "template"
     draft = None
-    if settings.anthropic_api_key or client is not None:
+    problem = None
+    if nexus.enabled() and client is None:
+        try:
+            draft = _draft_with_nexus(profile, job, questions, wish)
+            drafted_with = "nexus"
+        except nexus.NexusProblem as exc:
+            # Not to Claude directly: that would go around the budget that Nexus guards
+            problem = str(exc)
+    elif settings.anthropic_api_key or client is not None:
         try:
             draft = _draft_with_claude(profile, job, questions, client)
             drafted_with = "claude"
@@ -163,8 +200,20 @@ def prepare_application(db: Session, user_id: int, job_id: int, questions: list[
     app.drafted_with = drafted_with
     db.commit()
     out = application_summary(app, job)
-    out.update(cover_letter=app.cover_letter, answers=app.answers)
+    out.update(cover_letter=app.cover_letter, answers=app.answers, problem=problem)
     return out
+
+
+def _draft_with_nexus(profile: Profile, job: Job, questions: list[str], wish: str) -> ApplicationDraft:
+    # The names must match the {{blanks}} of the prompt in Nexus
+    return nexus.execute_as("jobs.cover_letter", {
+        "today": date.today().isoformat(),
+        "resume": nexus.without_contact_details(profile.resume_text)[:20000],
+        "title": job.title, "company": job.company, "location": job.location or "not stated",
+        "skills": ", ".join(job.skills or []) or "not stated", "description": job.description[:8000],
+        "questions": "\n".join(f"{i}. {q}" for i, q in enumerate(questions, 1)),
+        "wish": wish.strip() or "none",
+    }, ApplicationDraft)
 
 
 def _draft_with_claude(profile: Profile, job: Job, questions: list[str], client=None) -> ApplicationDraft:

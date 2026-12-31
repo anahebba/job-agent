@@ -75,11 +75,11 @@ async def run_keyword_agent(mcp: Client, prompt: str, kind: str, logger: RunLogg
             if err:
                 lines.append(f"Couldn't prepare {j['title']}: see the run log.")
                 continue
-            msg = f"Prepared a template draft for {j['title']} at {j['company']}"
+            msg = f"Prepared a draft for {j['title']} at {j['company']}"
             if plan["queue"]:
                 _, qerr = await call("add_to_approval_queue", {"job_id": j["job_id"]})
                 msg += "" if qerr else " and queued it for your review"
             lines.append(msg + ".")
-        lines.append("Template drafts are generic; edit them before using. Nothing was submitted.")
+        lines.append("Read and edit every draft before you use it. Nothing was submitted.")
 
     return await logger.finish("done", final_text="\n".join(lines))

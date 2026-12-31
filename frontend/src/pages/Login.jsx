@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { api, setToken } from "../api/client.js";
+import { Logo } from "./Dashboard.jsx";
 
 export default function Login({ onLoggedIn }) {
   const [mode, setMode] = useState("login"); // "login" | "register"
@@ -28,12 +29,10 @@ export default function Login({ onLoggedIn }) {
 
   const isLogin = mode === "login";
   return (
-    <div className="center">
+    <div className="center login">
       <form className="card auth-card" onSubmit={submit}>
-        <h1 className="brand">
-          Job Hunt <span className="accent">Agent</span>
-        </h1>
-        <p className="muted">{isLogin ? "Sign in to your account" : "Create your account"}</p>
+        <Logo />
+        <h1>{isLogin ? "Welcome back" : "Start your job hunt"}</h1>
 
         <label>
           Email

@@ -1,50 +1,61 @@
 import { useEffect, useState } from "react";
 import { api } from "../api/client.js";
 
-// Phase 5: run the daily agent on demand + inspect every run (steps, tool args/results, tokens, latency).
-// Phase 6 adds a chat box with live step-by-step streaming above this.
-export default function Agent() {
+// Ask the agent, run the daily job now, and look at every step of every run
+export default function Agent({ health, reload }) {
   const [runs, setRuns] = useState(null);
   const [openId, setOpenId] = useState(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
+  const [prompt, setPrompt] = useState("");
 
   const load = () => api("/agent/runs").then(setRuns).catch((e) => setError(e.message));
   useEffect(() => {
     load();
   }, []);
 
-  async function runDaily() {
-    setBusy(true);
+  async function start(path, body, name) {
+    setBusy(name);
     setError("");
     try {
-      const run = await api("/agent/daily", { method: "POST" });
+      const run = await api(path, { method: "POST", body });
       await load();
+      reload(); // the agent may have written letters
       setOpenId(run.id);
     } catch (e) {
       setError(e.message);
     } finally {
-      setBusy(false);
+      setBusy("");
     }
   }
 
   return (
     <div className="stack wide">
+      <form className="card ask" onSubmit={(e) => { e.preventDefault(); start("/agent/run", { prompt }, "ask"); }}>
+        <label>
+          What should the agent do?
+          <textarea rows={2} required minLength={3} maxLength={2000} value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder="Find remote Java jobs above 20 LPA and write a letter for the best one" />
+        </label>
+        <div className="section-head">
+          <span className="muted small">{health?.agent_ai ? "The agent calls Claude directly, because it needs tools. Each run costs a little." : "Without a Claude key the agent follows a fixed plan."}</span>
+          <button className="btn primary" disabled={!!busy}>{busy === "ask" ? "Working…" : "Start"}</button>
+        </div>
+      </form>
       <div className="card agent-intro">
         <div>
-          <h3>Daily agent</h3>
+          <h2>Daily run</h2>
           <p className="muted small">
             Searches today's jobs, opens the full posting of promising ones, re-scores them, drafts applications for
             the best 2 and queues them for your review. Runs automatically once a day; nothing is ever submitted.
           </p>
         </div>
-        <button className="btn primary" onClick={runDaily} disabled={busy}>
-          {busy ? "Running… (1–2 min)" : "Run daily agent now"}
+        <button className="btn ghost" onClick={() => start("/agent/daily", undefined, "daily")} disabled={!!busy}>
+          {busy === "daily" ? "Working, 1 to 2 minutes…" : "Run it now"}
         </button>
       </div>
       {error && <div className="error">{error}</div>}
 
-      <h3 className="section-title">Run log</h3>
+      <h2>Earlier runs</h2>
       {!runs ? (
         <div className="muted">Loading…</div>
       ) : runs.length === 0 ? (

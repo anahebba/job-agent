@@ -63,10 +63,10 @@ function ResumeUpload({ profile, onParsed }) {
   return (
     <section className="card">
       <div className="section-head">
-        <h3>Resume</h3>
+        <h2>Resume</h2>
         {profile.parsed_with && (
-          <span className={`badge ${profile.parsed_with === "claude" ? "accent-badge" : ""}`}>
-            Parsed with {profile.parsed_with === "claude" ? "Claude" : "keyword fallback"}
+          <span className={`badge ${profile.parsed_with !== "keyword" ? "accent-badge" : ""}`}>
+            Read {{ nexus: "through Nexus", claude: "by Claude" }[profile.parsed_with] ?? "by keywords"}
           </span>
         )}
       </div>
@@ -85,7 +85,7 @@ function ResumeUpload({ profile, onParsed }) {
         }}
       >
         {busy ? (
-          <span>Reading your resume… (Claude takes ~10–20s)</span>
+          <span>Reading your resume, about 10 seconds…</span>
         ) : profile.has_resume ? (
           <span>
             <b>{profile.resume_filename}</b> uploaded. Drop a new PDF/DOCX or click to replace.
@@ -103,7 +103,7 @@ function ResumeUpload({ profile, onParsed }) {
       />
       {profile.parsed_with === "keyword" && profile.fallback_reason && (
         <div className="notice">
-          Claude wasn't used: {profile.fallback_reason}. Fields were filled by the keyword parser; fix the issue
+          The AI was not used: {profile.fallback_reason}. Fields were filled by the keyword parser; fix the issue
           and re-upload, or edit below.
         </div>
       )}
@@ -135,7 +135,7 @@ function ProfileForm({ profile, onSaved }) {
       body.location = body.location || null;
       body.full_name = body.full_name || null;
       onSaved(await api("/profile", { method: "PUT", body }));
-      setStatus("Saved ✓");
+      setStatus("Saved");
     } catch (err) {
       setStatus(err.message);
     }
@@ -144,7 +144,7 @@ function ProfileForm({ profile, onSaved }) {
   return (
     <form className="card form-grid" onSubmit={save}>
       <div className="section-head span-2">
-        <h3>Profile</h3>
+        <h2>Profile</h2>
         <span className="muted small">Review what was extracted and fix anything wrong.</span>
       </div>
 
@@ -227,7 +227,7 @@ function PreferencesForm({ prefs, onSaved }) {
         min_ctc_lpa: Number(form.min_ctc_lpa) || 0,
       };
       onSaved(await api("/preferences", { method: "PUT", body }));
-      setStatus("Saved ✓");
+      setStatus("Saved");
     } catch (err) {
       setStatus(err.message);
     }
@@ -236,7 +236,7 @@ function PreferencesForm({ prefs, onSaved }) {
   return (
     <form className="card form-grid" onSubmit={save}>
       <div className="section-head span-2">
-        <h3>Job preferences</h3>
+        <h2>Job preferences</h2>
         <span className="muted small">Used to search, filter and rank jobs.</span>
       </div>
 

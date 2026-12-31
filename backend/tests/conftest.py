@@ -34,6 +34,7 @@ def override_get_db():
 @pytest.fixture(autouse=True)
 def no_real_ai(monkeypatch):
     monkeypatch.setattr(settings, "anthropic_api_key", "")
+    monkeypatch.setattr(settings, "nexus_api_key", "")
     monkeypatch.setattr(settings, "adzuna_app_id", "")
     monkeypatch.setattr(settings, "adzuna_app_key", "")
 

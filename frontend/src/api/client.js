@@ -19,7 +19,11 @@ export async function api(path, { method = "GET", body } = {}) {
   const data = await res.json().catch(() => null);
 
   if (!res.ok) {
-    if (res.status === 401) clearToken();
+    // The login is over, so show the login page again
+    if (res.status === 401 && token) {
+      clearToken();
+      window.location.reload();
+    }
     const detail = data?.detail;
     const msg = Array.isArray(detail)
       ? detail.map((d) => d.msg).join(", ") // FastAPI validation errors

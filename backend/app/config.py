@@ -15,7 +15,12 @@ class Settings(BaseSettings):
     jwt_expire_minutes: int = 60 * 24
     frontend_origin: str = "http://localhost:5173"
 
-    # Used in later phases. Empty = feature falls back to non-AI behaviour.
+    # AI Nexus. With a key, letters, job pages, resumes and interview practice go through Nexus.
+    # Only the agent still calls Claude itself, because it needs tools, and Nexus has none yet.
+    nexus_base_url: str = "http://localhost:8090"
+    nexus_api_key: str = ""
+
+    # Empty = feature falls back to non-AI behaviour.
     anthropic_api_key: str = ""
     anthropic_model: str = "claude-sonnet-5-5"
     adzuna_app_id: str = ""
